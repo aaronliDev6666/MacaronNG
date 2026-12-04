@@ -31,4 +31,21 @@ class AboutViewModel(application: Application) : BaseViewModel(application) {
     fun openPrivacyPolicyUrl(context: Context) {
         Utils.openUri(context, AppConfig.APP_PRIVACY_POLICY)
     }
+
+    fun openCustomGithubUrl(context: Context) {
+        Utils.openUri(context, AppConfig.CUSTOM_GITHUB_URL)
+    }
+
+    val sponsorAddresses: List<Pair<String, String>> = listOf(
+        "EVM" to AppConfig.SPONSOR_EVM,
+        "Solana" to AppConfig.SPONSOR_SOLANA,
+        "Tron" to AppConfig.SPONSOR_TRON,
+        "Litecoin" to AppConfig.SPONSOR_LITECOIN,
+        "XRP" to AppConfig.SPONSOR_XRP,
+        "Bitcoin" to AppConfig.SPONSOR_BITCOIN
+    )
+
+    fun copySponsorAddress(context: Context, address: String) {
+        Utils.setClipboard(context, address)
+    }
 }

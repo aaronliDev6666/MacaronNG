@@ -5,6 +5,7 @@ import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
@@ -102,6 +103,83 @@ private val DarkColor = darkColorScheme(
     surfaceContainerHighest = Color(0xFF333234), // Dark Gray
 )
 
+enum class MacaronColor(val prefValue: String, val seed: Color) {
+    MINT("mint", Color(0xFFB8E0D2)),
+    CREAM_YELLOW("cream_yellow", Color(0xFFF6E7B4)),
+    SAKURA_PINK("sakura_pink", Color(0xFFF2C6D4)),
+    SKY_BLUE("sky_blue", Color(0xFFBFD7EA)),
+    LAVENDER("lavender", Color(0xFFD8C8E8)),
+    PEACH("peach", Color(0xFFF6CCB5)),
+    CREAM_WHITE("cream_white", Color(0xFFF7F3E8)),
+    HAZE_BLUE("haze_blue", Color(0xFFAFC4D4)),
+    TARO("taro", Color(0xFFC5B8DC)),
+    MATCHA("matcha", Color(0xFFC5D8AE)),
+    CORAL("coral", Color(0xFFE8B4B8)),
+    APRICOT("apricot", Color(0xFFEBD5BE));
+
+    companion object {
+        fun fromPrefValue(value: String?): MacaronColor =
+            entries.firstOrNull { it.prefValue == value } ?: MINT
+    }
+}
+
+private fun Color.blendWith(other: Color, fraction: Float): Color {
+    val f = fraction.coerceIn(0f, 1f)
+    return Color(
+        red = red + (other.red - red) * f,
+        green = green + (other.green - green) * f,
+        blue = blue + (other.blue - blue) * f,
+        alpha = alpha + (other.alpha - alpha) * f
+    )
+}
+
+private fun Color.approxLuminance(): Float =
+    0.2126f * red + 0.7152f * green + 0.0722f * blue
+
+private fun macaronLightColorScheme(seed: Color): ColorScheme {
+    // The seeds are pastel, so darken the seed for the light scheme primary to
+    // keep white text on it readable.
+    val primary = when {
+        seed.approxLuminance() > 0.55f -> seed.blendWith(Color.Black, 0.38f)
+        seed.approxLuminance() > 0.35f -> seed.blendWith(Color.Black, 0.22f)
+        else -> seed
+    }
+    val onPrimary =
+        if (primary.approxLuminance() > 0.55f) Color(0xFF1C1B1F) else Color.White
+    return LightColor.copy(
+        primary = primary,
+        onPrimary = onPrimary,
+        primaryContainer = seed,
+        onPrimaryContainer = Color(0xFF1C1B1F),
+        secondary = primary,
+        onSecondary = onPrimary,
+        secondaryContainer = seed.blendWith(Color.White, 0.35f),
+        onSecondaryContainer = Color(0xFF1C1B1F),
+        tertiary = seed.blendWith(Color.Black, 0.15f),
+        surfaceTint = primary
+    )
+}
+
+private fun macaronDarkColorScheme(seed: Color): ColorScheme {
+    // Pastel seeds are already light enough to read on a dark background, so
+    // keep the seed as primary and darken it for the container.
+    return DarkColor.copy(
+        primary = seed,
+        onPrimary = Color(0xFF1C1B1F),
+        primaryContainer = seed.blendWith(Color.Black, 0.45f),
+        onPrimaryContainer = seed.blendWith(Color.White, 0.25f),
+        secondary = seed,
+        onSecondary = Color(0xFF1C1B1F),
+        secondaryContainer = seed.blendWith(Color.Black, 0.55f),
+        onSecondaryContainer = seed.blendWith(Color.White, 0.25f),
+        tertiary = seed.blendWith(Color.White, 0.10f),
+        surfaceTint = seed
+    )
+}
+
+fun macaronColorScheme(macaron: MacaronColor, darkTheme: Boolean): ColorScheme =
+    if (darkTheme) macaronDarkColorScheme(macaron.seed) else macaronLightColorScheme(macaron.seed)
+
 // Semantic Colors
 val colorPing = Color(0xFF009966) // Green
 val colorPingRed = Color(0xFFFF0099) // Pink Red
@@ -123,6 +201,13 @@ object ThemeManager {
     )
     val dynamicColorEnabled: StateFlow<Boolean> = _dynamicColorEnabled.asStateFlow()
 
+    private val _macaronColor = MutableStateFlow(
+        MacaronColor.fromPrefValue(
+            MmkvManager.decodeSettingsString(AppConfig.PREF_MACARON_COLOR, MacaronColor.MINT.prefValue)
+        )
+    )
+    val macaronColor: StateFlow<MacaronColor> = _macaronColor.asStateFlow()
+
     fun setThemeMode(mode: String) {
         MmkvManager.encodeSettings(AppConfig.PREF_UI_MODE_NIGHT, mode)
         _themeMode.value = mode
@@ -133,11 +218,19 @@ object ThemeManager {
         _dynamicColorEnabled.value = enabled
     }
 
+    fun setMacaronColor(color: MacaronColor) {
+        MmkvManager.encodeSettings(AppConfig.PREF_MACARON_COLOR, color.prefValue)
+        _macaronColor.value = color
+    }
+
     fun refresh() {
         _themeMode.value =
             MmkvManager.decodeSettingsString(AppConfig.PREF_UI_MODE_NIGHT, "0") ?: "0"
         _dynamicColorEnabled.value =
             MmkvManager.decodeSettingsBool(AppConfig.PREF_DYNAMIC_COLOR, true)
+        _macaronColor.value = MacaronColor.fromPrefValue(
+            MmkvManager.decodeSettingsString(AppConfig.PREF_MACARON_COLOR, MacaronColor.MINT.prefValue)
+        )
     }
 }
 
@@ -159,14 +252,14 @@ fun AppTheme(
     content: @Composable () -> Unit
 ) {
     val dynamicColor by ThemeManager.dynamicColorEnabled.collectAsState()
+    val macaronColor by ThemeManager.macaronColor.collectAsState()
     val context = LocalContext.current
     val colorScheme = when {
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
 
-        darkTheme -> DarkColor
-        else -> LightColor
+        else -> macaronColorScheme(macaronColor, darkTheme)
     }
     val view = LocalView.current
     if (!view.isInEditMode) {

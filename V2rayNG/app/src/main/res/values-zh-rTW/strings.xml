@@ -591,4 +591,40 @@
     <string name="action_more">更多</string>
     <string name="action_clear">清除</string>
     <string name="connection_connected_tv">已連線</string>
+
+    <string name="title_pref_macaron_color">馬卡龍主題色</string>
+    <string name="summary_pref_macaron_color">關閉莫奈取色時使用。選擇顏色會自動關閉莫奈取色。</string>
+    <string-array name="macaron_color">
+        <item>薄荷綠</item>
+        <item>奶油黃</item>
+        <item>櫻花粉</item>
+        <item>天空藍</item>
+        <item>薰衣草紫</item>
+        <item>蜜桃橙</item>
+        <item>奶霜白</item>
+        <item>霧霾藍</item>
+        <item>香芋紫</item>
+        <item>抹茶綠</item>
+        <item>珊瑚粉</item>
+        <item>淺杏色</item>
+    </string-array>
+    <string name="title_onboarding">歡迎</string>
+    <string name="onboarding_welcome_title">歡迎使用 v2rayNG 馬卡龍定製版</string>
+    <string name="onboarding_welcome_body">這是 aaronli 基於 2dust 開源的 v2rayNG 做的定製版。匯入訂閱或設定檔就能直接用。</string>
+    <string name="onboarding_theme_title">選個喜歡的顏色</string>
+    <string name="onboarding_theme_body">Android 12 以上可以用莫奈動態取色跟隨桌布；也可以在「設定 - 介面設定」裡選 12 種馬卡龍主題色之一，淺色深色都有。</string>
+    <string name="onboarding_import_title">匯入你的設定</string>
+    <string name="onboarding_import_body">加入訂閱連結，或者匯入本機上的自訂設定檔。以後也可以從主畫面選單裡匯入。</string>
+    <string name="onboarding_import_subscription">匯入訂閱連結</string>
+    <string name="onboarding_import_file">匯入自訂設定檔</string>
+    <string name="onboarding_next">下一步</string>
+    <string name="onboarding_skip">跳過</string>
+    <string name="onboarding_start">開始使用</string>
+    <string name="title_custom_author">定製版作者</string>
+    <string name="summary_custom_author">aaronli - 馬卡龍定製版，基於 2dust/v2rayNG</string>
+    <string name="title_custom_github">作者 GitHub 主頁</string>
+    <string name="title_sponsor_crypto">虛擬幣贊助</string>
+    <string name="summary_sponsor_crypto">點按地址即可複製</string>
+    <string name="summary_sponsor_xrp_note">未記錄 destination tag</string>
+    <string name="toast_copied_to_clipboard">已複製到剪貼簿</string>
 </resources>
