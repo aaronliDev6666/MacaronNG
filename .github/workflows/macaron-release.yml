@@ -1,0 +1,186 @@
+name: Macaron Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Release tag, e.g. v1.0.0'
+        required: true
+        type: string
+        default: 'v1.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v7
+      with:
+        submodules: 'recursive'
+        fetch-depth: '0'
+
+    - name: Setup Android SDK
+      uses: android-actions/setup-android@v4
+      with:
+        log-accepted-android-sdk-licenses: false
+        cmdline-tools-version: '14742923'
+        packages: 'platforms;android-37.1 build-tools;37.0.0 platform-tools'
+
+    - name: Install NDK
+      run: |
+        echo "y" | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager \
+          --channel=0 \
+          --install "ndk;30.0.16248370"
+        echo "NDK_HOME=$ANDROID_HOME/ndk/30.0.16248370" >> $GITHUB_ENV
+        sed -i '10i\
+        \
+            ndkVersion = "30.0.16248370"' ${{ github.workspace }}/V2rayNG/app/build.gradle.kts
+
+    - name: Restore cached libhevtun
+      id: cache-libhevtun-restore
+      uses: actions/cache/restore@v6
+      with:
+        path: ${{ github.workspace }}/libs
+        key: libhevtun-${{ runner.os }}-${{ env.NDK_HOME }}-${{ hashFiles('.git/modules/hev-socks5-tunnel/HEAD') }}-${{ hashFiles('compile-hevtun.sh') }}
+
+    - name: Build libhevtun
+      if: steps.cache-libhevtun-restore.outputs.cache-hit != 'true'
+      run: |
+        bash compile-hevtun.sh
+
+    - name: Save libhevtun
+      if: steps.cache-libhevtun-restore.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: ${{ github.workspace }}/libs
+        key: libhevtun-${{ runner.os }}-${{ env.NDK_HOME }}-${{ hashFiles('.git/modules/hev-socks5-tunnel/HEAD') }}-${{ hashFiles('compile-hevtun.sh') }}
+
+    - name: Copy libhevtun
+      run: |
+        cp -r ${{ github.workspace }}/libs ${{ github.workspace }}/V2rayNG/app
+
+    - name: Fetch AndroidLibXrayLite tag
+      run: |
+        pushd AndroidLibXrayLite
+        CURRENT_TAG=$(git describe --tags --abbrev=0)
+        echo "Current tag in this repo: $CURRENT_TAG"
+        echo "CURRENT_TAG=$CURRENT_TAG" >> $GITHUB_ENV
+        popd
+
+    - name: Download libv2ray
+      uses: robinraju/release-downloader@v1.13
+      with:
+        repository: '2dust/AndroidLibXrayLite'
+        tag: ${{ env.CURRENT_TAG }}
+        fileName: 'libv2ray.aar'
+        out-file-path: V2rayNG/app/libs/
+
+    - name: Setup Java
+      uses: actions/setup-java@v6
+      with:
+        distribution: 'temurin'
+        java-version: '21'
+
+    - name: Prepare signing password
+      env:
+        SECRET_PASS: ${{ secrets.MACARON_KEYSTORE_PASSWORD }}
+      run: |
+        if [ -n "$SECRET_PASS" ]; then
+          echo "KS_PASS=$SECRET_PASS" >> $GITHUB_ENV
+        else
+          echo "KS_PASS=macaron-ng-2026" >> $GITHUB_ENV
+        fi
+
+    - name: Generate signing keystore
+      run: |
+        keytool -genkeypair -v \
+          -keystore "$GITHUB_WORKSPACE/macaron-keystore.jks" \
+          -alias macaron \
+          -keyalg RSA -keysize 2048 -validity 10000 \
+          -storepass "$KS_PASS" -keypass "$KS_PASS" \
+          -dname "CN=aaronli, OU=MacaronNG, O=aaronli"
+        echo "KS_FILE=$GITHUB_WORKSPACE/macaron-keystore.jks" >> $GITHUB_ENV
+
+    - name: Build APK
+      run: |
+        cd ${{ github.workspace }}/V2rayNG
+        echo "sdk.dir=${ANDROID_HOME}" > local.properties
+        chmod 755 gradlew
+        ./gradlew licenseFdroidReleaseReport
+        ./gradlew assembleRelease -Pandroid.injected.signing.store.file=$KS_FILE -Pandroid.injected.signing.store.password=$KS_PASS -Pandroid.injected.signing.key.alias=macaron -Pandroid.injected.signing.key.password=$KS_PASS
+
+    - name: Collect APKs
+      env:
+        RELEASE_TAG: ${{ inputs.release_tag }}
+      run: |
+        mkdir -p release-files
+        find V2rayNG/app/build/outputs/apk -type f -name '*.apk' | while read apk; do
+          base=$(basename "$apk" .apk)
+          cp "$apk" "release-files/MacaronNG-${RELEASE_TAG}-${base}.apk"
+        done
+        ls -l release-files
+
+    - name: Upload signing keystore
+      uses: actions/upload-artifact@v7
+      with:
+        name: macaron-signing-key
+        path: macaron-keystore.jks
+        retention-days: 90
+
+    - name: Publish GitHub release
+      uses: softprops/action-gh-release@v2
+      with:
+        tag_name: ${{ inputs.release_tag }}
+        name: MacaronNG ${{ inputs.release_tag }}
+        body: |
+          MacaronNG is a custom build of v2rayNG by aaronli. Same core and
+          features as upstream, with a macaron color theme and a guided
+          first run on top.
+
+          What is different in this build
+          - 12 macaron theme colors (Settings -> UI settings), Monet
+            dynamic color on Android 12+, light / dark / follow-system
+            modes, Material 3 UI.
+          - First-run onboarding: on the last page, import a subscription
+            link or a custom config file and connect right away.
+          - Languages: English, Simplified Chinese, Traditional Chinese.
+
+          Install
+          - Most phones: download the arm64-v8a APK and install it.
+            armeabi-v7a is for older 32-bit devices, x86 is for emulators,
+            universal contains all ABIs.
+          - Android may ask you to allow installs from your browser or
+            file manager.
+
+          Signing
+          - This build is signed with a keystore generated in CI during
+            this workflow run. The keystore is uploaded as the
+            "macaron-signing-key" artifact of this Actions run and kept
+            for 90 days. The author must download and keep that file:
+            later versions have to be signed with the same keystore,
+            otherwise Android will not install them as an update.
+          - MacaronNG has its own applicationId (com.aaronli.macaron),
+            so it installs alongside upstream v2rayNG as a separate app.
+            Data does not carry over from upstream: import your
+            subscriptions and configs again (the first-run onboarding
+            walks you through it).
+
+          Author and upstream
+          - Author: aaronli - https://github.com/aaronliDev6666
+          - Based on 2dust/v2rayNG (GPLv3). This is an unofficial fork
+            and is not affiliated with the upstream author.
+
+          Crypto sponsor addresses
+          - EVM: 0x6BAB9B196CB059529f14CfC18CA020DA02a680A5
+          - Solana: HaCuve6vZSRB8y3HWKDkhbU9d2zA3mfQYC8rfPRYYnoS
+          - Tron: TSncNxpFboWYXjCTS7yKWJpUbUMAeDDZhR
+          - Litecoin: ltc1qgn6h0xwzu0axuhk7487ux89u9z5a57k72rvgkh
+          - XRP: r3Y9XixefZ69PAGM7zevUEG2HJfaVntQxF
+          - Bitcoin: bc1qaasdhmewn4t0qvre2kdnfr9yv0aw78rdmkejy9
+        files: release-files/*.apk
+        make_latest: true
+        prerelease: false
