@@ -28,7 +28,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import com.v2ray.ang.AppConfig
 import com.v2ray.ang.R
+import com.v2ray.ang.extension.toast
 import com.v2ray.ang.ui.TranslatorsActivity
 import com.v2ray.ang.ui.mobile.base.BaseComponentActivity
 import com.v2ray.ang.ui.mobile.compose.AppTopBar
@@ -111,6 +113,37 @@ fun AboutScreen(
                 title = stringResource(R.string.title_privacy_policy),
                 onClick = { viewModel.openPrivacyPolicyUrl(context) }
             )
+            SettingsMenuItem(
+                title = stringResource(R.string.title_custom_author),
+                subtitle = stringResource(R.string.summary_custom_author),
+                onClick = { viewModel.openCustomGithubUrl(context) }
+            )
+            SettingsMenuItem(
+                title = stringResource(R.string.title_custom_github),
+                subtitle = AppConfig.CUSTOM_GITHUB_URL,
+                onClick = { viewModel.openCustomGithubUrl(context) }
+            )
+            Text(
+                text = stringResource(R.string.title_sponsor_crypto),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(start = 16.dp, top = 24.dp, end = 16.dp)
+            )
+            Text(
+                text = stringResource(R.string.summary_sponsor_crypto),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(start = 16.dp, top = 4.dp, end = 16.dp)
+            )
+            val xrpNote = stringResource(R.string.summary_sponsor_xrp_note)
+            viewModel.sponsorAddresses.forEach { (chain, address) ->
+                SettingsMenuItem(
+                    title = chain,
+                    subtitle = if (chain == "XRP") "$address ($xrpNote)" else address,
+                    onClick = {
+                        viewModel.copySponsorAddress(context, address)
+                        context.toast(R.string.toast_copied_to_clipboard)
+                    }
+                )
+            }
             VersionInfoBlock(
                 versionText = viewModel.versionText,
                 appIdText = viewModel.appIdText

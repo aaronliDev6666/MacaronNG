@@ -1,90 +1,119 @@
-# v2rayNG
+# MacaronNG
 
-A V2Ray client for Android, support [Xray core](https://github.com/XTLS/Xray-core) and [v2fly core](https://github.com/v2fly/v2ray-core)
+A V2Ray client for Android with a macaron color theme, based on v2rayNG.
+It supports the Xray core and the v2fly core, like upstream.
 
-[![API](https://img.shields.io/badge/API-24%2B-yellow.svg?style=flat)](https://developer.android.com/about/versions/lollipop)
-[![Kotlin Version](https://img.shields.io/badge/Kotlin-2.4.0-blue.svg)](https://kotlinlang.org)
-[![GitHub commit activity](https://img.shields.io/github/commit-activity/m/2dust/v2rayNG)](https://github.com/2dust/v2rayNG/commits/master)
-[![CodeFactor](https://www.codefactor.io/repository/github/2dust/v2rayng/badge)](https://www.codefactor.io/repository/github/2dust/v2rayng)
-[![GitHub Releases](https://img.shields.io/github/downloads/2dust/v2rayNG/latest/total?logo=github)](https://github.com/2dust/v2rayNG/releases)
-[![Chat on Telegram](https://img.shields.io/badge/Chat%20on-Telegram-brightgreen.svg)](https://t.me/v2rayn)
+MacaronNG 是一个基于 v2rayNG 的 Android 客户端，换上了马卡龙配色和一套
+首次启动引导，其余功能与上游保持一致。
 
----
-
-## Download / 下载
-
-Download the latest release here:
-
-在这里下载最新版本：
-
-[https://github.com/2dust/v2rayNG/releases](https://github.com/2dust/v2rayNG/releases)
-
-> [!TIP]
-> v2rayNG is the mobile version. For the desktop version, please visit the v2rayN \
-> v2rayNG 是手机版，电脑版请访问 v2rayN
->
-> https://github.com/2dust/v2rayN
+[![GitHub Releases](https://img.shields.io/github/downloads/aaronliDev6666/MacaronNG/latest/total?logo=github)](https://github.com/aaronliDev6666/MacaronNG/releases)
 
 ---
 
-### Geoip and Geosite
+## Download
 
-- geoip.dat and geosite.dat files are in `Android/data/com.v2ray.ang/files/assets` (path may differ on some Android device)
-- download feature will get enhanced version in this [repo](https://github.com/Loyalsoldier/v2ray-rules-dat) (note: it needs a working proxy)
-- latest official [domain list](https://github.com/Loyalsoldier/v2ray-rules-dat) and [ip list](https://github.com/Loyalsoldier/geoip) can be imported manually
-- possible to use a third-party dat file in the same folder, like [h2y](https://guide.v2fly.org/routing/sitedata.html#%E5%A4%96%E7%BD%AE%E7%9A%84%E5%9F%9F%E5%90%8D%E6%96%87%E4%BB%B6)
+Get the APK from this repository's Releases page:
 
-More in our [wiki](https://github.com/2dust/v2rayNG/wiki)
+[https://github.com/aaronliDev6666/MacaronNG/releases](https://github.com/aaronliDev6666/MacaronNG/releases)
 
-### Geoip 与 Geosite
+Most phones should use the `arm64-v8a` build. The `armeabi-v7a` build is
+for older 32-bit devices, `x86` is for emulators, and `universal` contains
+all ABIs.
 
-- geoip.dat 和 geosite.dat 文件位于 `Android/data/com.v2ray.ang/files/assets`（部分设备路径可能不同）
-- 下载功能将获取该 [仓库](https://github.com/Loyalsoldier/v2ray-rules-dat) 中的增强版本（注意：此功能需要一个可用的代理）
-- 最新官方 [域名列表](https://github.com/Loyalsoldier/v2ray-rules-dat) 和 [IP 列表](https://github.com/Loyalsoldier/geoip) 可手动导入
-- 也可在同一文件夹中使用第三方 dat 文件，例如 [h2y](https://guide.v2fly.org/routing/sitedata.html#%E5%A4%96%E7%BD%AE%E7%9A%84%E5%9F%9F%E5%90%8D%E6%96%87%E4%BB%B6)
-
-更多内容请见我们的 [wiki](https://github.com/2dust/v2rayNG/wiki)
+Note: MacaronNG has its own applicationId, `com.aaronli.macaron`, so it
+can be installed alongside the official v2rayNG. It is a separate app:
+data from the official build does not carry over, so import your
+subscriptions or config files again after installing (the first-run
+onboarding walks you through it).
 
 ---
 
-## Development guide / 开发指南
+## Features
 
-### Note
-
-- Android project under the V2rayNG folder can be compiled directly in Android Studio, or using the Gradle wrapper. But the v2ray core inside the aar is (probably) outdated.
-- The aar can be compiled from the Golang project [AndroidLibV2rayLite](https://github.com/2dust/AndroidLibV2rayLite) or [AndroidLibXrayLite](https://github.com/2dust/AndroidLibXrayLite). For a quick start, read the guides for [Go Mobile](https://github.com/golang/go/wiki/Mobile) and [Makefiles for Go Developers](https://tutorialedge.net/golang/makefiles-for-go-developers/).
-- v2rayNG can run on Android Emulators. For WSA, VPN permission needs to be granted via `appops set [package name] ACTIVATE_VPN allow`.
-
-### 提示
-
-- V2rayNG 文件夹下的 Android 项目可直接在 Android Studio 中编译，或使用 Gradle wrapper 编译。但 aar 内置的 v2ray core（可能）已过时。
-- aar 可由 Golang 项目 [AndroidLibV2rayLite](https://github.com/2dust/AndroidLibV2rayLite) 或 [AndroidLibXrayLite](https://github.com/2dust/AndroidLibXrayLite) 编译而成。快速入门可参考 [Go Mobile](https://github.com/golang/go/wiki/Mobile) 指南和 [Makefiles for Go Developers](https://tutorialedge.net/golang/makefiles-for-go-developers/)。
-- v2rayNG 可在 Android 模拟器上运行。对于 WSA，需要通过 `appops set [package name] ACTIVATE_VPN allow` 授予 VPN 权限。
-
----
-
-
-## GPG Verification / GPG 签名校验
-
-Release files are signed with GPG to verify authenticity and integrity, helping prevent mirror, ISP, or CDN hijacking.
-
-发布文件已使用 GPG 签名，可用于校验文件真实性与完整性，预防镜像站、运营商或 CDN 劫持。
-
-### Fingerprint / 公钥指纹
-
-```text
-7694 5E9F 3E9A 168F 8070 F195 805D 661C
-134D FAF6 8903 C199 463C 31E5 AE90 3AE0
-```
+- **12 macaron theme colors**, selectable under Settings -> UI settings.
+  Picking one turns dynamic color off:
+  - Mint green `#B8E0D2`
+  - Cream yellow `#F6E7B4`
+  - Sakura pink `#F2C6D4`
+  - Sky blue `#BFD7EA`
+  - Lavender purple `#D8C8E8`
+  - Peach orange `#F6CCB5`
+  - Cream white `#F7F3E8`
+  - Haze blue `#AFC4D4`
+  - Taro purple `#C5B8DC`
+  - Matcha green `#C5D8AE`
+  - Coral pink `#E8B4B8`
+  - Light apricot `#EBD5BE`
+- **Monet dynamic color** on Android 12 and above: the app can follow your
+  wallpaper colors instead of a preset.
+- **Light, dark, or follow-system** appearance.
+- **Material 3** UI, same layout and animations as upstream.
+- **First-run onboarding**: three short pages on first launch. The last
+  page lets you import a subscription link or a custom config file right
+  away, so a new install can connect without digging through menus.
+- **Languages**: English, Simplified Chinese, Traditional Chinese (the
+  rest of the app keeps the upstream translations).
+- Everything else from upstream v2rayNG: subscriptions, custom configs,
+  routing, per-app proxy, and so on.
 
 ---
 
-## Community / 社区
+## Getting started
 
-Telegram Group / Telegram 群组：
+1. Install the APK from the Releases page above.
+2. Open the app and go through the first-run pages. On the last page,
+   import your subscription link, or pick a custom config file.
+3. Pick a server from the list and tap connect.
 
-[https://t.me/v2rayN](https://t.me/v2rayN)
+---
 
-Telegram Channel / Telegram 频道：
+## 简介（简体中文）
 
-[https://t.me/github_2dust](https://t.me/github_2dust)
+MacaronNG 是基于 v2rayNG 的定制版，作者 aaronli。主要改动：
+
+- 12 个马卡龙主题色，可在「设置 -> 界面设置」里切换
+- 支持莫奈动态取色（Android 12 以上）、浅色 / 深色 / 跟随系统
+- 首次启动有新手引导，最后一页可以直接导入订阅链接或自定义配置文件
+- 界面语言：简体中文、繁体中文、英语
+
+使用方法：从本仓库的 Releases 页面下载 APK 安装，打开后按引导导入
+订阅或配置，选一个节点连接即可。
+
+包名是自己的 `com.aaronli.macaron`，可以和官方 v2rayNG 同时装。两个是独立的 App，官方版的数据不会带过来，装好后按新手引导重新导入订阅或配置文件即可。
+
+---
+
+## Author
+
+- aaronli
+- GitHub: https://github.com/aaronliDev6666
+- This repository: https://github.com/aaronliDev6666/MacaronNG
+
+## Sponsor (crypto)
+
+If this build is useful to you, you can support the author with crypto.
+In the app, open the About page and tap an address to copy it.
+
+- EVM: `0x6BAB9B196CB059529f14CfC18CA020DA02a680A5`
+- Solana: `HaCuve6vZSRB8y3HWKDkhbU9d2zA3mfQYC8rfPRYYnoS`
+- Tron: `TSncNxpFboWYXjCTS7yKWJpUbUMAeDDZhR`
+- Litecoin: `ltc1qgn6h0xwzu0axuhk7487ux89u9z5a57k72rvgkh`
+- XRP: `r3Y9XixefZ69PAGM7zevUEG2HJfaVntQxF` (no destination tag on file)
+- Bitcoin: `bc1qaasdhmewn4t0qvre2kdnfr9yv0aw78rdmkejy9`
+
+## Upstream
+
+MacaronNG is based on [2dust/v2rayNG](https://github.com/2dust/v2rayNG),
+which uses the [Xray core](https://github.com/XTLS/Xray-core) and the
+[v2fly core](https://github.com/v2fly/v2ray-core). All upstream features
+and fixes come from that project and its contributors.
+
+For detailed usage docs, see the upstream wiki:
+https://github.com/2dust/v2rayNG/wiki
+
+## License
+
+GPLv3, same as upstream. See `LICENSE`.
+
+This is an unofficial fork. It is not affiliated with or endorsed by the
+upstream author.

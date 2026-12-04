@@ -234,4 +234,19 @@
     </string-array>
 
 
+
+    <string-array name="macaron_color_value" translatable="false">
+        <item>mint</item>
+        <item>cream_yellow</item>
+        <item>sakura_pink</item>
+        <item>sky_blue</item>
+        <item>lavender</item>
+        <item>peach</item>
+        <item>cream_white</item>
+        <item>haze_blue</item>
+        <item>taro</item>
+        <item>matcha</item>
+        <item>coral</item>
+        <item>apricot</item>
+    </string-array>
 </resources>

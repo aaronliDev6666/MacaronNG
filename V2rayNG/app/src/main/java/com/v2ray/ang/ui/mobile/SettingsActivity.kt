@@ -45,6 +45,7 @@ import com.v2ray.ang.ui.mobile.compose.SettingsEditItem
 import com.v2ray.ang.ui.mobile.compose.SettingsListItem
 import com.v2ray.ang.ui.mobile.compose.SettingsMenuItem
 import com.v2ray.ang.ui.mobile.compose.SettingsSwitchItem
+import com.v2ray.ang.ui.mobile.compose.MacaronColor
 import com.v2ray.ang.ui.mobile.compose.ThemeManager
 import com.v2ray.ang.ui.mobile.compose.verticalScrollbar
 import com.v2ray.ang.util.LogUtil
@@ -148,6 +149,7 @@ fun SettingsScreen(
     }
     var uiModeNight by rememberMmkvString(AppConfig.PREF_UI_MODE_NIGHT, "0")
     var dynamicColor by rememberMmkvBool(AppConfig.PREF_DYNAMIC_COLOR, true)
+    var macaronColor by rememberMmkvString(AppConfig.PREF_MACARON_COLOR, MacaronColor.MINT.prefValue)
 
     var ipv6Enabled by rememberMmkvBool(AppConfig.PREF_IPV6_ENABLED, false)
     var preferIpv6 by rememberMmkvBool(AppConfig.PREF_PREFER_IPV6, false)
@@ -183,6 +185,8 @@ fun SettingsScreen(
 
     val languageEntries = stringArrayResource(R.array.language_select).toList()
     val languageValues = stringArrayResource(R.array.language_select_value).toList()
+    val macaronColorEntries = stringArrayResource(R.array.macaron_color).toList()
+    val macaronColorValues = stringArrayResource(R.array.macaron_color_value).toList()
     val uiModeNightEntries = stringArrayResource(R.array.ui_mode_night).toList()
     val uiModeNightValues = stringArrayResource(R.array.ui_mode_night_value).toList()
     val bypassLanEntries = stringArrayResource(R.array.vpn_bypass_lan).toList()
@@ -265,6 +269,20 @@ fun SettingsScreen(
                     onCheckedChange = {
                         dynamicColor = it
                         ThemeManager.setDynamicColorEnabled(it)
+                    }
+                )
+                SettingsListItem(
+                    title = stringResource(R.string.title_pref_macaron_color),
+                    entries = macaronColorEntries,
+                    values = macaronColorValues,
+                    selectedValue = macaronColor,
+                    onSelected = {
+                        macaronColor = it
+                        ThemeManager.setMacaronColor(MacaronColor.fromPrefValue(it))
+                        if (dynamicColor) {
+                            dynamicColor = false
+                        }
+                        ThemeManager.setDynamicColorEnabled(false)
                     }
                 )
                 SettingsListItem(

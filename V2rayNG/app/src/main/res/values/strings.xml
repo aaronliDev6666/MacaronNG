@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">v2rayNG</string>
+    <string name="app_name" translatable="false">MacaronNG</string>
     <string name="app_widget_name">Switch</string>
     <string name="app_tile_name">Switch</string>
     <string name="app_tile_first_use">Add a profile in the app before using this feature.</string>
@@ -594,4 +594,40 @@
     <string name="action_more">More</string>
     <string name="action_clear">Clear</string>
     <string name="connection_connected_tv">Connected</string>
+
+    <string name="title_pref_macaron_color">Macaron theme color</string>
+    <string name="summary_pref_macaron_color">Used when dynamic color is off. Picking a color turns dynamic color off.</string>
+    <string-array name="macaron_color">
+        <item>Mint green</item>
+        <item>Cream yellow</item>
+        <item>Sakura pink</item>
+        <item>Sky blue</item>
+        <item>Lavender purple</item>
+        <item>Peach orange</item>
+        <item>Cream white</item>
+        <item>Haze blue</item>
+        <item>Taro purple</item>
+        <item>Matcha green</item>
+        <item>Coral pink</item>
+        <item>Light apricot</item>
+    </string-array>
+    <string name="title_onboarding">Welcome</string>
+    <string name="onboarding_welcome_title">Welcome to v2rayNG Macaron</string>
+    <string name="onboarding_welcome_body">A custom build by aaronli, based on the open source v2rayNG by 2dust. Import a subscription or a config file and you are ready to go.</string>
+    <string name="onboarding_theme_title">Pick a color you like</string>
+    <string name="onboarding_theme_body">On Android 12 and above the app can follow your wallpaper with Material You dynamic color. You can also pick one of the 12 macaron colors, in light or dark mode, under Settings - UI settings.</string>
+    <string name="onboarding_import_title">Import your config</string>
+    <string name="onboarding_import_body">Add a subscription link, or import a custom config file from this device. You can do this later from the main screen menu as well.</string>
+    <string name="onboarding_import_subscription">Import subscription link</string>
+    <string name="onboarding_import_file">Import custom config file</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_start">Get started</string>
+    <string name="title_custom_author">Custom build author</string>
+    <string name="summary_custom_author">aaronli - custom macaron build, based on 2dust/v2rayNG</string>
+    <string name="title_custom_github">Author on GitHub</string>
+    <string name="title_sponsor_crypto">Sponsor with crypto</string>
+    <string name="summary_sponsor_crypto">Tap an address to copy it</string>
+    <string name="summary_sponsor_xrp_note">No destination tag on file</string>
+    <string name="toast_copied_to_clipboard">Copied to clipboard</string>
 </resources>
