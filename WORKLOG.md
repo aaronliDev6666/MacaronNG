@@ -346,3 +346,110 @@ references was checked one by one:
   shortcuts XML and the Kotlin edits are only source-checked
   (`git diff --check`, XML parse). The first Macaron Release workflow
   run is the first real build of rounds 1-3 combined.
+
+## Round 4 - Grouped card lists in the style of the Lawnchair settings screenshot
+
+Design source: a screenshot Aaron sent of the Lawnchair launcher's
+Settings page (dark pink Material 3 grouped lists), plus the Material 3
+grouped-list pattern in general. The takeaways implemented here: one
+rounded card (24dp) per settings group, thin dividers between rows
+inside the card, a leading icon tinted with the primary color, a
+medium-weight title with a weaker onSurfaceVariant subtitle, roomy
+rows, and a large page title. No color is hardcoded from the
+screenshot: everything goes through colorScheme roles (surface,
+surfaceContainer, primary, onSurfaceVariant, outlineVariant), so the
+style holds in light and dark mode, under all 12 macaron seed colors
+and under Monet dynamic color.
+
+### Changed components (compose/SettingsItem.kt, compose/Components.kt)
+
+- New `SettingsGroupCard`: a Card with RoundedCornerShape(24.dp),
+  containerColor surfaceContainer, no elevation, 16dp horizontal page
+  margin. New `SettingsGroupDivider`: a HorizontalDivider in
+  outlineVariant, indented to align with the row text (20dp, or 60dp
+  when the rows carry a leading icon).
+- `SettingsItemRow` (the row behind SettingsSwitchItem /
+  SettingsListItem / SettingsEditItem / SettingsMenuItem): leading
+  icon tint now primary (was onSurface), row padding 20dp horizontal /
+  14dp vertical, title in bodyLarge with medium weight. Subtitle was
+  already bodySmall in onSurfaceVariant and is unchanged. Because
+  these components are shared, other list screens that use them
+  (subscription settings, backup, routing, server editors) pick up
+  the same row styling; their layouts and behavior are untouched.
+- `SettingsSwitchItem`: switch colors moved from secondary to the
+  Material 3 primary pairing (checked track primary, thumb onPrimary).
+- `CollapsiblePreferenceGroupHeader` (only used by the settings
+  screen): title and expand icon now primary (was secondary), with
+  spacing matching a section header above a card (top 24dp, bottom
+  10dp, aligned with the card edge).
+- `AppTopBar` gained an opt-in `largeTitle` flag that swaps the small
+  TopAppBar for a LargeTopAppBar (same back button, actions and
+  loading indicator). Default is off, so every other screen keeps the
+  small bar; search mode also falls back to the small bar.
+
+### Settings screen (SettingsActivity.kt)
+
+- All 8 collapsible groups (UI, VPN, core, mux, fragment,
+  observatory, advanced, mode) now render their items inside a
+  SettingsGroupCard with SettingsGroupDivider between items. The
+  transformation only wrapped and re-indented the existing item
+  calls: no item was added, removed or reordered, and every switch /
+  list / edit behavior, MMKV key and navigation target is unchanged.
+- The one conditional row (system VPN settings, advanced group) has
+  its divider inside its visibility block, so hiding the row never
+  leaves a double divider behind.
+- The screen opts into the large title.
+
+### About screen (AboutActivity.kt)
+
+- Large title on. The six general rows (source code, OSS license,
+  translators, feedback, Telegram, privacy) form one card with
+  icon-aligned dividers; the two custom-author rows form a second
+  card; the sponsor section keeps its header and summary text
+  (restyled as a primary section header with an onSurfaceVariant
+  summary) and its six copy-on-tap address rows move into a third
+  card, dividers inserted between rows. VersionInfoBlock and the OSS
+  license dialog are unchanged.
+
+### Onboarding (OnboardingActivity.kt)
+
+- The page title and body (and, on the last page, the two import
+  buttons) now sit inside a 24dp rounded surfaceContainer card with
+  24dp inner padding; body text uses onSurfaceVariant, the page
+  counter uses primary. Page count, texts, skip/next/start flow and
+  both import paths are unchanged.
+
+### Not changed, and why
+
+- Main screen server list: not touched. Its list rows are entangled
+  with selection, running-state and swipe/reorder logic, so even a
+  "light" corner/spacing pass there is not light; the grouped-card
+  treatment lands on the three list-style screens first and the main
+  screen can follow once this round is verified on a real build.
+- No tonal banner card was added to the settings screen: in the
+  screenshot the banners are launcher-specific notices, and this
+  screen has no notice content to put in one. The tonal surface role
+  itself (surfaceContainer) is what the group cards and the
+  onboarding card use.
+- No new user-visible strings, so no locale updates were needed. The
+  task brief pointed at a ui/ scoped AGENTS.md; that file does not
+  exist in this checkout (only the root guide and the service guide
+  are present), so the root guide was followed.
+
+### Validation
+
+- Done locally: `git diff --check` clean; brace/paren balance of all
+  five touched Kotlin files verified after stripping strings and
+  comments; group wrapping inspected group by group (8 cards, 53
+  divider call sites in the settings screen).
+- Not run: `:app:compilePlaystoreDebugKotlin`,
+  `:app:testPlaystoreDebugUnitTest` and `:app:assemblePlaystoreDebug`
+  (the checks the repo guide requires for Kotlin production code) -
+  no Java and no Android SDK on this machine. There is no unit test
+  to add: this round changes only Compose layout/appearance, no
+  deterministic logic. The first real build of this round is the
+  next Macaron Release workflow run on GitHub Actions (v1.0.0 in
+  round 3 proved the pipeline itself builds this codebase).
+- Runtime appearance (divider alignment in the About card, large
+  title behavior on scroll, card contrast of the lightest macaron
+  seeds in light mode) is not verified on a device or emulator.
