@@ -14,7 +14,6 @@ import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import com.v2ray.ang.AppConfig
 import com.v2ray.ang.AppConfig.LOOPBACK
-import com.v2ray.ang.BuildConfig
 import java.io.IOException
 import java.net.ServerSocket
 import java.net.URI
@@ -456,9 +455,14 @@ object Utils {
     /**
      * Check if the package is Xray.
      *
+     * Upstream told the Xray build apart from the v2fly build by the
+     * applicationId prefix ("com.v2ray.ang"). MacaronNG only ships the
+     * Xray core and its applicationId is "com.aaronli.macaron", so the
+     * prefix check no longer applies and this always returns true.
+     *
      * @return True if the package is Xray, false otherwise.
      */
-    fun isXray(): Boolean = BuildConfig.APPLICATION_ID.startsWith("com.v2ray.ang")
+    fun isXray(): Boolean = true
 
     /**
      * Check if an IPv4 address is within an IPv4 CIDR range

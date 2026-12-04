@@ -1,7 +1,8 @@
-# v2rayNG Macaron (custom build)
+# MacaronNG (v2rayNG Macaron custom build)
 
 A custom build of [v2rayNG](https://github.com/2dust/v2rayNG) by **aaronli**.
-Fork: https://github.com/aaronliDev6666/v2rayNG
+Repository: https://github.com/aaronliDev6666/MacaronNG
+Releases: https://github.com/aaronliDev6666/MacaronNG/releases
 Author's GitHub: https://github.com/aaronliDev6666
 
 This fork keeps all upstream features (Xray core / v2fly core, subscriptions,
@@ -37,6 +38,15 @@ Tap an address in the app (About page) to copy it, or copy from here:
 - Litecoin: `ltc1qgn6h0xwzu0axuhk7487ux89u9z5a57k72rvgkh`
 - XRP: `r3Y9XixefZ69PAGM7zevUEG2HJfaVntQxF` (no destination tag on file)
 - Bitcoin: `bc1qaasdhmewn4t0qvre2kdnfr9yv0aw78rdmkejy9`
+
+## Build and release
+
+Releases are built by this repository's own GitHub Actions workflow
+(`.github/workflows/macaron-release.yml`, manual dispatch) and published
+on the Releases page above. The app name is MacaronNG and it has its
+own applicationId, `com.aaronli.macaron`, so it installs alongside the
+official v2rayNG as a separate app (no shared data; import
+subscriptions again on first run).
 
 ## License
 
