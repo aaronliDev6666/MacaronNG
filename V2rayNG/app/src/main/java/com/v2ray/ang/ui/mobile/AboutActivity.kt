@@ -35,6 +35,8 @@ import com.v2ray.ang.ui.TranslatorsActivity
 import com.v2ray.ang.ui.mobile.base.BaseComponentActivity
 import com.v2ray.ang.ui.mobile.compose.AppTopBar
 import com.v2ray.ang.ui.mobile.compose.NavigationBarsSpacer
+import com.v2ray.ang.ui.mobile.compose.SettingsGroupCard
+import com.v2ray.ang.ui.mobile.compose.SettingsGroupDivider
 import com.v2ray.ang.ui.mobile.compose.SettingsMenuItem
 import com.v2ray.ang.ui.mobile.compose.VersionInfoBlock
 import com.v2ray.ang.vm.AboutViewModel
@@ -73,7 +75,8 @@ fun AboutScreen(
         topBar = {
             AppTopBar(
                 title = stringResource(R.string.title_about),
-                onBackClick = onBackClick
+                onBackClick = onBackClick,
+                largeTitle = true
             )
         }
     ) { innerPadding ->
@@ -83,66 +86,83 @@ fun AboutScreen(
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
         ) {
-            SettingsMenuItem(
-                icon = painterResource(R.drawable.ic_source_code_24dp),
-                title = stringResource(R.string.title_source_code),
-                onClick = { viewModel.openSourceCodeUrl(context) }
-            )
-            SettingsMenuItem(
-                icon = painterResource(R.drawable.license_24px),
-                title = stringResource(R.string.title_oss_license),
-                onClick = { showOssDialog = true }
-            )
-            SettingsMenuItem(
-                icon = painterResource(R.drawable.ic_translate_24dp),
-                title = stringResource(R.string.title_translators),
-                onClick = onTranslatorsClick
-            )
-            SettingsMenuItem(
-                icon = painterResource(R.drawable.ic_feedback_24dp),
-                title = stringResource(R.string.title_pref_feedback),
-                onClick = { viewModel.openIssuesUrl(context) }
-            )
-            SettingsMenuItem(
-                icon = painterResource(R.drawable.ic_telegram_24dp),
-                title = stringResource(R.string.title_tg_channel),
-                onClick = { viewModel.openTelegramChannelUrl(context) }
-            )
-            SettingsMenuItem(
-                icon = painterResource(R.drawable.ic_privacy_24dp),
-                title = stringResource(R.string.title_privacy_policy),
-                onClick = { viewModel.openPrivacyPolicyUrl(context) }
-            )
-            SettingsMenuItem(
-                title = stringResource(R.string.title_custom_author),
-                subtitle = stringResource(R.string.summary_custom_author),
-                onClick = { viewModel.openCustomGithubUrl(context) }
-            )
-            SettingsMenuItem(
-                title = stringResource(R.string.title_custom_github),
-                subtitle = AppConfig.CUSTOM_GITHUB_URL,
-                onClick = { viewModel.openCustomGithubUrl(context) }
-            )
+            SettingsGroupCard(modifier = Modifier.padding(top = 8.dp)) {
+                SettingsMenuItem(
+                    icon = painterResource(R.drawable.ic_source_code_24dp),
+                    title = stringResource(R.string.title_source_code),
+                    onClick = { viewModel.openSourceCodeUrl(context) }
+                )
+                SettingsGroupDivider(startPadding = 60.dp)
+                SettingsMenuItem(
+                    icon = painterResource(R.drawable.license_24px),
+                    title = stringResource(R.string.title_oss_license),
+                    onClick = { showOssDialog = true }
+                )
+                SettingsGroupDivider(startPadding = 60.dp)
+                SettingsMenuItem(
+                    icon = painterResource(R.drawable.ic_translate_24dp),
+                    title = stringResource(R.string.title_translators),
+                    onClick = onTranslatorsClick
+                )
+                SettingsGroupDivider(startPadding = 60.dp)
+                SettingsMenuItem(
+                    icon = painterResource(R.drawable.ic_feedback_24dp),
+                    title = stringResource(R.string.title_pref_feedback),
+                    onClick = { viewModel.openIssuesUrl(context) }
+                )
+                SettingsGroupDivider(startPadding = 60.dp)
+                SettingsMenuItem(
+                    icon = painterResource(R.drawable.ic_telegram_24dp),
+                    title = stringResource(R.string.title_tg_channel),
+                    onClick = { viewModel.openTelegramChannelUrl(context) }
+                )
+                SettingsGroupDivider(startPadding = 60.dp)
+                SettingsMenuItem(
+                    icon = painterResource(R.drawable.ic_privacy_24dp),
+                    title = stringResource(R.string.title_privacy_policy),
+                    onClick = { viewModel.openPrivacyPolicyUrl(context) }
+                )
+            }
+            SettingsGroupCard(modifier = Modifier.padding(top = 24.dp)) {
+                SettingsMenuItem(
+                    title = stringResource(R.string.title_custom_author),
+                    subtitle = stringResource(R.string.summary_custom_author),
+                    onClick = { viewModel.openCustomGithubUrl(context) }
+                )
+                SettingsGroupDivider()
+                SettingsMenuItem(
+                    title = stringResource(R.string.title_custom_github),
+                    subtitle = AppConfig.CUSTOM_GITHUB_URL,
+                    onClick = { viewModel.openCustomGithubUrl(context) }
+                )
+            }
             Text(
                 text = stringResource(R.string.title_sponsor_crypto),
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(start = 16.dp, top = 24.dp, end = 16.dp)
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(start = 16.dp, top = 24.dp, end = 16.dp, bottom = 4.dp)
             )
             Text(
                 text = stringResource(R.string.summary_sponsor_crypto),
                 style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(start = 16.dp, top = 4.dp, end = 16.dp)
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 16.dp, top = 6.dp, end = 16.dp, bottom = 10.dp)
             )
             val xrpNote = stringResource(R.string.summary_sponsor_xrp_note)
-            viewModel.sponsorAddresses.forEach { (chain, address) ->
-                SettingsMenuItem(
-                    title = chain,
-                    subtitle = if (chain == "XRP") "$address ($xrpNote)" else address,
-                    onClick = {
-                        viewModel.copySponsorAddress(context, address)
-                        context.toast(R.string.toast_copied_to_clipboard)
+            SettingsGroupCard {
+                viewModel.sponsorAddresses.forEachIndexed { index, (chain, address) ->
+                    if (index > 0) {
+                        SettingsGroupDivider()
                     }
-                )
+                    SettingsMenuItem(
+                        title = chain,
+                        subtitle = if (chain == "XRP") "$address ($xrpNote)" else address,
+                        onClick = {
+                            viewModel.copySponsorAddress(context, address)
+                            context.toast(R.string.toast_copied_to_clipboard)
+                        }
+                    )
+                }
             }
             VersionInfoBlock(
                 versionText = viewModel.versionText,
